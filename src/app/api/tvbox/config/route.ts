@@ -15,7 +15,12 @@ export const runtime = 'edge';
 export async function GET(request: Request) {
   try {
     const url = new URL(request.url);
-    let inputPassword = url.searchParams.get('pwd') || url.searchParams.get('password') || '';
+    // 兼容老版本后台生成的 pw 参数，以及 pwd/password 两种写法
+    let inputPassword =
+      url.searchParams.get('pwd') ||
+      url.searchParams.get('password') ||
+      url.searchParams.get('pw') ||
+      '';
     const un = url.searchParams.get('un') || '';
     
     const adminConfig = await getConfig();
@@ -73,11 +78,17 @@ export async function GET(request: Request) {
       ext: s.detail || '',
     }));
 
-    // 插入“豆瓣｜自定义”为第一个站点，指向分类接口
+    // 插入“豆瓣｜自定义”为第一个站点，指向分类接口。
+    // 分类接口同样有密码校验，必须把口令和用户名一起带过去，否则 TVBox 里
+    // 打开该站点会拿到 401，表现为“配置能导入但豆瓣分类点不开”。
     const origin = getRequestOrigin(request);
+    const categoryParams = new URLSearchParams();
+    if (inputPassword) categoryParams.set('pwd', inputPassword);
+    if (un) categoryParams.set('un', un);
+    const categoryQuery = categoryParams.toString();
     const doubanCustomSite = {
       key: 'douban_custom',
-      api: `${origin}/api/tvbox/categories`,
+      api: `${origin}/api/tvbox/categories${categoryQuery ? `?${categoryQuery}` : ''}`,
       name: '豆瓣｜自定义',
       type: 1,
       searchable: 0,

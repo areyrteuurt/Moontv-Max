@@ -1945,6 +1945,26 @@ const SiteConfigComponent = ({ config }: { config: AdminConfig | null }) => {
     }
   };
 
+  // TVBox 订阅地址统一以 .json 结尾：部分电视盒子/客户端只识别 .json
+  // 后缀的配置地址，不带后缀会被当成普通网页，导致“无法导入”。
+  const getTvboxConfigUrl = () => {
+    if (typeof window === 'undefined') return '';
+    const uname = getAuthInfoFromBrowserCookie()?.username || '';
+    let un = '';
+    if (uname) {
+      const bytes = new TextEncoder().encode(uname);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      un = btoa(binary);
+    }
+    const params = new URLSearchParams();
+    params.set('pwd', siteSettings.TVBoxPassword || '');
+    if (un) params.set('un', un);
+    return `${window.location.origin}/api/tvbox/config.json?${params.toString()}`;
+  };
+
   // 保存站点配置
   const handleSave = async () => {
     try {
@@ -2522,38 +2542,14 @@ const SiteConfigComponent = ({ config }: { config: AdminConfig | null }) => {
             <div className='flex gap-2'>
               <input
                 type='text'
-                value={
-                  typeof window !== 'undefined'
-                    ? (() => {
-                        const uname = getAuthInfoFromBrowserCookie()?.username || '';
-                        const un = (() => {
-                          if (!uname) return '';
-                          const bytes = new TextEncoder().encode(uname);
-                          let binary = '';
-                          for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-                          return btoa(binary);
-                        })();
-                        return `${window.location.origin}/api/tvbox/config?pwd=${encodeURIComponent(siteSettings.TVBoxPassword || '')}${un ? `&un=${encodeURIComponent(un)}` : ''}`;
-                      })()
-                    : ''
-                }
+                value={getTvboxConfigUrl()}
                 readOnly
                 className='flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-sm'
               />
               <button
                 type='button'
                 onClick={() => {
-                  if (typeof window !== 'undefined') {
-                    const uname = getAuthInfoFromBrowserCookie()?.username || '';
-                    const un = (() => {
-                      if (!uname) return '';
-                      const bytes = new TextEncoder().encode(uname);
-                      let binary = '';
-                      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-                      return btoa(binary);
-                    })();
-                    navigator.clipboard.writeText(`${window.location.origin}/api/tvbox/config?pwd=${encodeURIComponent(siteSettings.TVBoxPassword || '')}${un ? `&un=${encodeURIComponent(un)}` : ''}`);
-                  }
+                  navigator.clipboard.writeText(getTvboxConfigUrl());
                 }}
                 className='px-3 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors text-sm'
               >
@@ -2561,7 +2557,7 @@ const SiteConfigComponent = ({ config }: { config: AdminConfig | null }) => {
               </button>
             </div>
             <p className='mt-1 text-xs text-gray-500 dark:text-gray-400'>
-              将该地址填入 TVBox 的订阅/配置接口
+              将该地址填入 TVBox 的订阅/配置接口（.json 格式）
             </p>
           </div>
 

@@ -13,7 +13,10 @@ function asRecord(value: unknown): UnknownRecord | null {
 export async function GET(request: Request) {
   const url = new URL(request.url);
   let inputPassword =
-    url.searchParams.get('pwd') || url.searchParams.get('password') || '';
+    url.searchParams.get('pwd') ||
+    url.searchParams.get('password') ||
+    url.searchParams.get('pw') ||
+    '';
 
   const adminConfig = await getConfig();
   const storageType = process.env.NEXT_PUBLIC_STORAGE_TYPE || 'localstorage';
