@@ -239,9 +239,8 @@ export default function PlayClient() {
               </div>
             </div>
 
-            {/* 选集 / 换源 / 一起看（全端都在 Tab 中）。
-                移动端从 300px 提到 360px：Tab 头 + 标题 + 聊天 + 输入 + 成员 + 按钮
-                需要约 300px，300px 会把聊天区压到只剩两三行。
+            {/* 选集 / 换源（全端都在 Tab 中）。
+                移动端保留 360px 高度，保证 Tab 头 + 标题 + 列表有足够空间；
                 md 以上仍由 lg:h-full 跟随播放器高度。 */}
             <div className='h-[360px] border-t border-black/5 md:col-span-1 md:overflow-hidden md:border-l md:border-t-0 lg:h-full dark:border-white/10'>
               <EpisodeSelector
