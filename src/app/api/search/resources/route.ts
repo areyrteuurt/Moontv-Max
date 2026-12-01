@@ -15,10 +15,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(apiSites, {
       headers: {
-        'Cache-Control': `public, max-age=${cacheTime}, s-maxage=${cacheTime}`,
-        'CDN-Cache-Control': `public, s-maxage=${cacheTime}`,
-        'Vercel-CDN-Cache-Control': `public, s-maxage=${cacheTime}`,
-        'Netlify-Vary': 'query',
+        'Cache-Control': `private, max-age=${cacheTime}`,
       },
     });
   } catch (error) {

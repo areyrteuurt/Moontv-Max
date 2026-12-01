@@ -63,8 +63,7 @@ export async function POST(request: NextRequest) {
     console.error('修改密码失败:', error);
     return NextResponse.json(
       {
-        error: '修改密码失败',
-        details: (error as Error).message,
+        error: '修改密码失败'
       },
       { status: 500 }
     );

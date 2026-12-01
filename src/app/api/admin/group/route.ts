@@ -142,7 +142,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     console.error('分组管理操作失败:', error);
-    return NextResponse.json({ error: '分组管理操作失败', details: (error as Error).message }, { status: 500 });
+    return NextResponse.json({ error: '分组管理操作失败' }, { status: 500 });
   }
 }
 

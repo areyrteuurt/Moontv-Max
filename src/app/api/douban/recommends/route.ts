@@ -4,7 +4,6 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import { getAuthInfoFromCookie } from '@/lib/auth';
 import { getCacheTime } from '@/lib/config';
-import { getConfig } from '@/lib/config';
 import { fetchDoubanData } from '@/lib/douban';
 import { DoubanResult } from '@/lib/types';
 
@@ -31,18 +30,15 @@ export async function GET(request: NextRequest) {
   const url = new URL(request.url);
   const { searchParams } = url;
 
-  // 认证策略：已登录用户 或 TVBox 开启（无需口令）
+  // 认证策略：数据库模式校验用户名，本地存储模式校验登录口令
   const auth = getAuthInfoFromCookie(request);
-  if (!auth || !auth.username) {
-    const cfg = await getConfig();
-    const storageType = process.env.NEXT_PUBLIC_STORAGE_TYPE || 'localstorage';
-    const enabled = storageType === 'localstorage'
-      ? (process.env.TVBOX_ENABLED == null ? true : String(process.env.TVBOX_ENABLED).toLowerCase() === 'true')
-      : cfg.SiteConfig.TVBoxEnabled === true;
-    if (!enabled) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
-    // TVBox 已开启，允许匿名访问，无需口令
+  const storageType = process.env.NEXT_PUBLIC_STORAGE_TYPE || 'localstorage';
+  const authorized =
+    storageType === 'localstorage'
+      ? !!auth?.password && auth.password === process.env.PASSWORD
+      : !!auth?.username;
+  if (!authorized) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   // 获取参数
@@ -140,7 +136,7 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     return NextResponse.json(
-      { error: '获取豆瓣数据失败', details: (error as Error).message },
+      { error: '获取豆瓣数据失败' },
       { status: 500 }
     );
   }

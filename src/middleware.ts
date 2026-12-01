@@ -41,18 +41,27 @@ export async function middleware(request: NextRequest) {
     return handleAuthFailure(request, pathname);
   }
 
-  // 验证签名（如果存在）
-  if (authInfo.signature) {
-    const isValidSignature = await verifySignature(
-      authInfo.username,
-      authInfo.signature,
-      process.env.PASSWORD || ''
-    );
+  // 校验凭证有效期（与 Cookie 的 7 天有效期保持一致）
+  const timestamp = Number(authInfo.timestamp);
+  const now = Date.now();
+  const maxAgeMs = 7 * 24 * 60 * 60 * 1000;
+  if (
+    !Number.isFinite(timestamp) ||
+    timestamp <= 0 ||
+    timestamp > now + 60 * 1000 ||
+    now - timestamp > maxAgeMs
+  ) {
+    return handleAuthFailure(request, pathname);
+  }
 
-    // 签名验证通过即可
-    if (isValidSignature) {
-      return NextResponse.next();
-    }
+  // 验证签名（签名覆盖用户名与时间戳）
+  const isValidSignature = await verifySignature(
+    `${authInfo.username}:${timestamp}`,
+    authInfo.signature,
+    process.env.PASSWORD || ''
+  );
+  if (isValidSignature) {
+    return NextResponse.next();
   }
 
   // 签名验证失败或不存在签名
@@ -135,6 +144,6 @@ function shouldSkipAuth(pathname: string): boolean {
 // 配置middleware匹配规则
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|login|warning|api/login|api/register|api/logout|api/cron|api/server-config|api/tvbox/config|api/tvbox/categories|api/douban/recommends|api/admin/tvbox|api/m3u8|api/image-proxy).*)',
+    '/((?!_next/static|_next/image|favicon.ico|login|warning|api/login|api/register|api/logout|api/cron|api/server-config|api/douban/recommends|api/m3u8|api/image-proxy).*)',
   ],
 };

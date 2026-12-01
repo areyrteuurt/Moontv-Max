@@ -566,8 +566,7 @@ export async function POST(request: NextRequest) {
     console.error('视频源管理操作失败:', error);
     return NextResponse.json(
       {
-        error: '视频源管理操作失败',
-        details: (error as Error).message,
+        error: '视频源管理操作失败'
       },
       { status: 500 }
     );

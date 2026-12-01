@@ -56,11 +56,14 @@ async function generateAuthCookie(
   }
 
   if (username && process.env.PASSWORD) {
+    const timestamp = Date.now();
     authData.username = username;
-    // 使用密码作为密钥对用户名进行签名
-    const signature = await generateSignature(username, process.env.PASSWORD);
-    authData.signature = signature;
-    authData.timestamp = Date.now(); // 添加时间戳防重放攻击
+    authData.timestamp = timestamp;
+    // 签名覆盖用户名与时间戳，避免凭证被无限期重放
+    authData.signature = await generateSignature(
+      `${username}:${timestamp}`,
+      process.env.PASSWORD
+    );
   }
 
   return encodeURIComponent(JSON.stringify(authData));
@@ -69,6 +72,10 @@ async function generateAuthCookie(
 export async function POST(req: NextRequest) {
   try {
     // 本地 / localStorage 模式——仅校验固定密码
+    const isSecureRequest =
+      req.headers.get('x-forwarded-proto') === 'https' ||
+      req.nextUrl.protocol === 'https:';
+
     if (STORAGE_TYPE === 'localstorage') {
       const envPassword = process.env.PASSWORD;
 
@@ -82,7 +89,7 @@ export async function POST(req: NextRequest) {
           expires: new Date(0),
           sameSite: 'lax', // 改为 lax 以支持 PWA
           httpOnly: false, // PWA 需要客户端可访问
-          secure: false, // 根据协议自动设置
+          secure: isSecureRequest,
         });
 
         return response;
@@ -116,7 +123,7 @@ export async function POST(req: NextRequest) {
         expires,
         sameSite: 'lax', // 改为 lax 以支持 PWA
         httpOnly: false, // PWA 需要客户端可访问
-        secure: false, // 根据协议自动设置
+        secure: isSecureRequest,
       });
 
       return response;
@@ -153,7 +160,7 @@ export async function POST(req: NextRequest) {
         expires,
         sameSite: 'lax', // 改为 lax 以支持 PWA
         httpOnly: false, // PWA 需要客户端可访问
-        secure: false, // 根据协议自动设置
+        secure: isSecureRequest,
       });
 
       return response;
@@ -193,7 +200,7 @@ export async function POST(req: NextRequest) {
         expires,
         sameSite: 'lax', // 改为 lax 以支持 PWA
         httpOnly: false, // PWA 需要客户端可访问
-        secure: false, // 根据协议自动设置
+        secure: isSecureRequest,
       });
 
       return response;

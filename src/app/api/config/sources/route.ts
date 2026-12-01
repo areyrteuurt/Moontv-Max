@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
     const cacheTime = await getCacheTime();
     return NextResponse.json(sites, {
       headers: {
-        'Cache-Control': `public, max-age=${cacheTime}, s-maxage=0`,
+        'Cache-Control': `private, max-age=${cacheTime}`,
       },
     });
   } catch (error) {

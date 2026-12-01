@@ -41,8 +41,6 @@ export async function POST(request: NextRequest) {
       BangumiImageProxy,
       DisableYellowFilter,
       DanmakuApiBaseUrl,
-      TVBoxEnabled,
-      TVBoxPassword,
       PlaybackSaveInterval,
     } = body as {
       SiteName: string;
@@ -57,8 +55,6 @@ export async function POST(request: NextRequest) {
       BangumiImageProxy?: string;
       DisableYellowFilter: boolean;
       DanmakuApiBaseUrl?: string;
-      TVBoxEnabled?: boolean;
-      TVBoxPassword?: string;
       PlaybackSaveInterval?: number;
     };
 
@@ -78,8 +74,6 @@ export async function POST(request: NextRequest) {
       typeof DisableYellowFilter !== 'boolean' ||
       (DanmakuApiBaseUrl !== undefined &&
         typeof DanmakuApiBaseUrl !== 'string') ||
-      (TVBoxEnabled !== undefined && typeof TVBoxEnabled !== 'boolean') ||
-      (TVBoxPassword !== undefined && typeof TVBoxPassword !== 'string') ||
       (PlaybackSaveInterval !== undefined &&
         (typeof PlaybackSaveInterval !== 'number' ||
           !Number.isFinite(PlaybackSaveInterval) ||
@@ -117,8 +111,6 @@ export async function POST(request: NextRequest) {
       BangumiImageProxy: BangumiImageProxy || '',
       DisableYellowFilter,
       DanmakuApiBaseUrl,
-      TVBoxEnabled,
-      TVBoxPassword,
       PlaybackSaveInterval,
     };
 
@@ -148,8 +140,7 @@ export async function POST(request: NextRequest) {
     console.error('更新站点配置失败:', error);
     return NextResponse.json(
       {
-        error: '更新站点配置失败',
-        details: (error as Error).message,
+        error: '更新站点配置失败'
       },
       { status: 500 }
     );

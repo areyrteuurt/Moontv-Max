@@ -9,11 +9,22 @@ import { SearchResult } from '@/lib/types';
 export const runtime = 'edge';
 
 export async function GET(request: NextRequest) {
-  console.log(request.url);
+  // 配置了 CRON_SECRET 时强制校验，避免公网任意触发全量刷新任务
+  const cronSecret = process.env.CRON_SECRET;
+  if (cronSecret) {
+    const authorization = request.headers.get('authorization') || '';
+    const querySecret = new URL(request.url).searchParams.get('secret') || '';
+    const provided = authorization.replace(/^Bearer\s+/i, '') || querySecret;
+    if (provided !== cronSecret) {
+      return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
+    }
+  }
+
   try {
     console.log('Cron job triggered:', new Date().toISOString());
 
-    refreshRecordAndFavorites();
+    // 后台执行，不阻塞接口响应
+    void refreshRecordAndFavorites();
 
     return NextResponse.json({
       success: true,

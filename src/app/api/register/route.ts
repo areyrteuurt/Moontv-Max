@@ -51,8 +51,11 @@ async function generateAuthCookie(username: string): Promise<string> {
 
   // 使用process.env.PASSWORD作为签名密钥，而不是用户密码
   const signingKey = process.env.PASSWORD || '';
-  const signature = await generateSignature(username, signingKey);
-  authData.signature = signature;
+  // 签名覆盖用户名与时间戳，避免凭证被无限期重放
+  authData.signature = await generateSignature(
+    `${username}:${authData.timestamp}`,
+    signingKey
+  );
 
   return encodeURIComponent(JSON.stringify(authData));
 }
@@ -60,6 +63,10 @@ async function generateAuthCookie(username: string): Promise<string> {
 export async function POST(req: NextRequest) {
   try {
     // localstorage 模式下不支持注册
+    const isSecureRequest =
+      req.headers.get('x-forwarded-proto') === 'https' ||
+      req.nextUrl.protocol === 'https:';
+
     if (STORAGE_TYPE === 'localstorage') {
       return NextResponse.json(
         { error: '当前模式不支持注册' },
@@ -114,7 +121,7 @@ export async function POST(req: NextRequest) {
         expires,
         sameSite: 'lax', // 改为 lax 以支持 PWA
         httpOnly: false, // PWA 需要客户端可访问
-        secure: false, // 根据协议自动设置
+        secure: isSecureRequest,
       });
 
       return response;

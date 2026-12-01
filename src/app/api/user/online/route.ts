@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('更新用户上线时间失败:', error);
     return NextResponse.json(
-      { error: '更新用户上线时间失败', details: (error as Error).message },
+      { error: '更新用户上线时间失败' },
       { status: 500 }
     );
   }
