@@ -54,11 +54,6 @@ interface EpisodeSelectorProps {
   setVideoLoadingStage: (
     stage: 'initing' | 'sourceChanging' | 'optimizing'
   ) => void;
-  /**
-   * 共同观影室内容。传入后在「换源」右侧显示「一起看」分段；
-   * 不传时组件行为与上游完全一致（其他调用方不受影响）。
-   */
-  watchRoomSlot?: React.ReactNode;
 }
 
 /**
@@ -82,7 +77,6 @@ const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
   setLoading,
   setIsVideoLoading: _setIsVideoLoading,
   setVideoLoadingStage: _setVideoLoadingStage,
-  watchRoomSlot,
 }) => {
   const router = useRouter();
   const pageCount = Math.ceil(totalEpisodes / episodesPerPage);
@@ -108,24 +102,11 @@ const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
     videoInfoMapRef.current = videoInfoMap;
   }, [videoInfoMap]);
 
-  // 主要的 tab 状态：'episodes' / 'sources' / 'watchroom'
+  // 主要的 tab 状态：'episodes' / 'sources'
   // 当只有一集时默认展示 "换源"，并隐藏 "选集" 标签
-  const [activeTab, setActiveTab] = useState<
-    'episodes' | 'sources' | 'watchroom'
-  >(totalEpisodes > 1 ? 'episodes' : 'sources');
-
-  // 邀请链接（URL 带 ?room=）打开时自动落到「一起看」Tab。
-  // 用 effect 而非 useState 初始化，避免 SSR / hydration 时两端计算不一致；
-  // 用 ref 保证只判一次——slot 是 React element，每次 render 引用都会变，
-  // 否则会把用户手动切走的 Tab 反复拉回来。
-  const autoSwitchedRef = useRef(false);
-  useEffect(() => {
-    if (!watchRoomSlot || autoSwitchedRef.current) return;
-    autoSwitchedRef.current = true;
-    if (typeof window === 'undefined') return;
-    if (!new URLSearchParams(window.location.search).has('room')) return;
-    setActiveTab('watchroom');
-  }, [watchRoomSlot]);
+  const [activeTab, setActiveTab] = useState<'episodes' | 'sources'>(
+    totalEpisodes > 1 ? 'episodes' : 'sources'
+  );
 
   // 当前分页索引（0 开始）
   const initialPage = Math.floor((value - 1) / episodesPerPage);
@@ -439,17 +420,6 @@ const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
               </div>
             )}
         </div>
-        {watchRoomSlot && (
-          <div
-            onClick={() => setActiveTab('watchroom')}
-            className={`${tabClass(
-              activeTab === 'watchroom'
-            )} flex items-center justify-center gap-1 whitespace-nowrap`}
-            title='共同观影室'
-          >
-            <span>一起看</span>
-          </div>
-        )}
       </div>
 
       {/* 选集 Tab 内容 */}
@@ -773,19 +743,6 @@ const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
                 </div>
               </div>
             )}
-        </div>
-      )}
-
-      {/* 共同观影室 Tab 内容：由播放页注入，组件本身不感知房间逻辑。
-          这里用 CSS 显隐而非条件挂载：即使停在「选集 / 换源」Tab，观影室
-          也必须保持挂载，否则带 ?room= 的邀请链接打开后不会自动入房、不会同步。 */}
-      {watchRoomSlot && (
-        <div
-          className={`min-h-0 flex-1 flex-col overflow-hidden ${
-            activeTab === 'watchroom' ? 'flex' : 'hidden'
-          }`}
-        >
-          {watchRoomSlot}
         </div>
       )}
     </div>

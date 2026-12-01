@@ -14,7 +14,6 @@ import {
   Trash2,
   Trophy,
   Tv,
-  UsersRound,
   X,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -159,11 +158,10 @@ const TopNav = ({ activePath }: TopNavProps) => {
     { icon: Cat, label: '动漫', href: '/douban?type=anime', isHome: false },
     { icon: Clover, label: '综艺', href: '/douban?type=show', isHome: false },
     { icon: Trophy, label: '榜单', href: '/ranking', isHome: false },
-    { icon: UsersRound, label: '观影室', href: '/watch-room', isHome: false },
   ];
-  /* 简洁模式：仅保留首页与观影室 */
-  const visibleMenuItems = allMenuItems.filter((item) =>
-    item.isHome ? !simpleMode : !simpleMode || item.href === '/watch-room'
+  /* 简洁模式：仅保留首页 */
+  const visibleMenuItems = allMenuItems.filter(
+    (item) => !simpleMode || item.isHome
   );
   /* 套用用户自定义顺序（未记录顺序的项保持原始相对顺序排在后面） */
   const orderedMenuItems = applyNavMenuOrder(
@@ -465,8 +463,6 @@ const TopNav = ({ activePath }: TopNavProps) => {
                   const isActive = item.isHome
                     ? decodedActive === '/'
                     : decodedActive === decodedHref ||
-                      (item.href === '/watch-room' &&
-                        decodedActive.startsWith('/watch-room')) ||
                       (!!typeMatch &&
                         decodedActive.startsWith('/douban') &&
                         decodedActive.includes(`type=${typeMatch}`));

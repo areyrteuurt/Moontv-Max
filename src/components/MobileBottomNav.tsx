@@ -13,7 +13,6 @@ import {
   Search,
   Trophy,
   Tv,
-  UsersRound,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -83,11 +82,6 @@ const MobileBottomNav = ({ activePath }: MobileBottomNavProps) => {
       label: '榜单',
       href: '/ranking',
     },
-    {
-      icon: UsersRound,
-      label: '观影室',
-      href: '/watch-room',
-    },
   ]);
 
   // 检查是否启用简洁模式 - 使用状态管理
@@ -129,13 +123,13 @@ const MobileBottomNav = ({ activePath }: MobileBottomNavProps) => {
       window.removeEventListener(NAV_ORDER_UPDATED_EVENT, onOrderUpdated);
   }, []);
 
-  // 简洁模式下只保留首页 / 搜索 / 观影室，再套用自定义顺序
+  // 简洁模式下只保留首页 / 搜索，再套用自定义顺序
   const visibleItems = useMemo(
     () =>
       applyNavMenuOrder(
         navItems.filter(
           (item) =>
-            !simpleMode || ['/', '/search', '/watch-room'].includes(item.href)
+            !simpleMode || ['/', '/search'].includes(item.href)
         ),
         (item) => item.href,
         menuOrder
